@@ -1,0 +1,16 @@
+# Environment variables
+.env
+
+# Logs
+*.log
+
+# Build output
+bin/
+coverage.out
+
+# IDE
+.vscode/
+.idea/
+
+# macOS
+.DS_Store
