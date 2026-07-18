@@ -1,9 +1,12 @@
 package main
 
 import (
+	"context"
 	"net/http"
 
+	"github.com/Ujjawal881/food-order-service/internal/api"
 	"github.com/Ujjawal881/food-order-service/internal/config"
+	"github.com/Ujjawal881/food-order-service/internal/consumer"
 	"github.com/Ujjawal881/food-order-service/internal/database"
 	"github.com/Ujjawal881/food-order-service/internal/logger"
 	"github.com/Ujjawal881/food-order-service/internal/queue"
@@ -43,9 +46,19 @@ func main() {
 
 	logger.Log.Info("Connected to RabbitMQ")
 
+	// Start RabbitMQ Consumer
+	ctx := context.Background()
+
+	if err := consumer.Start(ctx); err != nil {
+		logger.Log.Fatal("Failed to start consumer", zap.Error(err))
+	}
+
+	logger.Log.Info("RabbitMQ consumer started")
+
 	// Create Gin router
 	router := gin.Default()
 
+	// Health Check Endpoint
 	router.GET("/health", func(c *gin.Context) {
 		c.JSON(http.StatusOK, gin.H{
 			"status":   "healthy",
@@ -53,6 +66,9 @@ func main() {
 			"rabbitmq": "connected",
 		})
 	})
+
+	// Register API Routes
+	api.RegisterRoutes(router)
 
 	logger.Log.Info("Server started", zap.String("port", cfg.App.Port))
 

@@ -1,12 +1,17 @@
 # Environment variables
 .env
 
-# Logs
-*.log
+# Python
+.venv/
+__pycache__/
+*.pyc
 
-# Build output
+# Go
 bin/
 coverage.out
+
+# Logs
+*.log
 
 # IDE
 .vscode/
